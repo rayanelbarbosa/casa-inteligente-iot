@@ -1,0 +1,14 @@
+# Firmware MicroPython (arquivo grande, baixe em micropython.org)
+*.bin
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# Arquivos temporários
+*.pyc
+__pycache__/
+
+# Credenciais (NUNCA commitar!)
+secrets.py
+config_local.py

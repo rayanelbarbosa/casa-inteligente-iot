@@ -1,0 +1,169 @@
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.dash { font-family: -apple-system,'Segoe UI',sans-serif; background: linear-gradient(135deg,#fce4ec,#f3e5f5,#e8eaf6); min-height: 100vh; padding: 16px; color: #4a4a6a; }
+.topbar { display:flex; justify-content:space-between; align-items:center; background:white; border-radius:20px; padding:14px 20px; margin-bottom:16px; box-shadow:0 4px 15px rgba(200,150,200,0.2); }
+.topbar h1 { font-size:1.1em; color:#9c6b9c; font-weight:700; }
+.topbar span { font-size:0.75em; color:#b0a0b0; }
+.alerta { background:linear-gradient(135deg,#ffe0e0,#ffc8c8); border:2px solid #ffaaaa; border-radius:16px; padding:12px 16px; margin-bottom:16px; color:#c0392b; font-weight:600; }
+.sec { font-size:0.7em; text-transform:uppercase; letter-spacing:2px; color:#b09ab0; margin:16px 0 10px; }
+.cards4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
+.cards2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:10px; }
+.card { background:white; border-radius:20px; padding:16px; box-shadow:0 4px 15px rgba(180,140,200,0.15); border:2px solid transparent; }
+.card-icon { font-size:1.8em; margin-bottom:8px; }
+.card-label { font-size:0.65em; color:#b0a0b0; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+.card-value { font-size:1.8em; font-weight:800; line-height:1; }
+.card-source { font-size:0.55em; color:#c8b8c8; margin-top:6px; }
+.divider { height:2px; background:linear-gradient(90deg,#f8bbd9,#e1bee7,#c5cae9); border-radius:2px; margin:20px 0; }
+.actuator-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+.actuator-card { background:white; border-radius:20px; padding:16px; box-shadow:0 4px 15px rgba(180,140,200,0.15); }
+.act-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.act-icon { font-size:1.6em; }
+.act-name { font-size:0.85em; font-weight:700; color:#7a6a8a; }
+.act-status { font-size:0.72em; font-weight:700; padding:3px 10px; border-radius:20px; margin-left:auto; }
+.status-on { background:#e8f5e9; color:#2e7d32; }
+.status-off { background:#fce4ec; color:#c2185b; }
+.btn-group { display:flex; gap:6px; }
+.btn { border:none; border-radius:12px; padding:8px 14px; font-size:0.78em; font-weight:600; cursor:pointer; flex:1; text-align:center; transition:transform 0.1s; }
+.btn:active { transform:scale(0.95); }
+.btn-on { background:linear-gradient(135deg,#f48fb1,#ce93d8); color:white; }
+.btn-off { background:#f5f5f5; color:#aaa; }
+.servo-card { background:white; border-radius:20px; padding:16px; box-shadow:0 4px 15px rgba(180,140,200,0.15); margin-bottom:12px; }
+.servo-btns { display:flex; gap:8px; margin-top:10px; }
+.servo-btn { border:none; border-radius:12px; padding:10px; font-size:0.8em; font-weight:600; text-align:center; flex:1; color:white; cursor:pointer; transition:transform 0.1s; }
+.servo-btn:active { transform:scale(0.95); }
+.s-close { background:linear-gradient(135deg,#ef9a9a,#f48fb1); }
+.s-mid { background:linear-gradient(135deg,#ffe082,#ffcc80); color:#7a6a4a; }
+.s-open { background:linear-gradient(135deg,#a5d6a7,#80cbc4); }
+</style>
+
+<div class='dash'>
+  <div class='topbar'>
+    <h1>🏡 Casa Inteligente</h1>
+    <span>📍 Suzano, SP — {{msg.hora}}</span>
+  </div>
+
+  <div ng-if="msg.al" class='alerta'>⚠️ {{msg.al}}</div>
+
+  <div class='sec'>🌸 sensores em tempo real</div>
+  <div class='cards4'>
+    <div class='card' style='border-color:#fce4ec'>
+      <div class='card-icon'>🌡️</div>
+      <div class='card-label'>Temperatura</div>
+      <div class='card-value' ng-style="{color: msg.ct}">{{msg.t}}</div>
+      <div class='card-source'>°C · DHT22</div>
+    </div>
+    <div class='card' style='border-color:#e3f2fd'>
+      <div class='card-icon'>💧</div>
+      <div class='card-label'>Umidade</div>
+      <div class='card-value' style='color:#64b5f6'>{{msg.h}}</div>
+      <div class='card-source'>% · DHT22</div>
+    </div>
+    <div class='card' style='border-color:#fff9e6'>
+      <div class='card-icon'>☀️</div>
+      <div class='card-label'>Luminosidade</div>
+      <div class='card-value' style='color:#ffb74d'>{{msg.l}}</div>
+      <div class='card-source'>LDR</div>
+    </div>
+    <div class='card' style='border-color:#f3e5f5'>
+      <div class='card-icon'>💨</div>
+      <div class='card-label'>Gás/Fumaça</div>
+      <div class='card-value' ng-style="{color: msg.cg}">{{msg.g}}</div>
+      <div class='card-source'>MQ-2</div>
+    </div>
+  </div>
+  <div class='cards2'>
+    <div class='card' style='border-color:#fce4ec'>
+      <div class='card-icon'>🚶</div>
+      <div class='card-label'>Presença</div>
+      <div class='card-value' style='font-size:1.3em' ng-style="{color: msg.p=='1' ? '#e91e63' : '#81c784'}">
+        {{msg.p=='1' ? '⚡ Detectada!' : '✨ Nenhuma'}}
+      </div>
+      <div class='card-source'>Sensor PIR</div>
+    </div>
+    <div class='card' style='border-color:#e8eaf6'>
+      <div class='card-icon'>🚪</div>
+      <div class='card-label'>Portão</div>
+      <div class='card-value' style='font-size:1.2em;color:#7986cb'>{{msg.porta}}</div>
+      <div class='card-source'>Servo Motor</div>
+    </div>
+  </div>
+
+  <div class='divider'></div>
+  <div class='sec'>🎀 controle dos atuadores</div>
+
+  <div class='actuator-grid'>
+    <div class='actuator-card'>
+      <div class='act-header'>
+        <div class='act-icon'>🔴</div>
+        <div class='act-name'>LED Vermelho</div>
+        <div class='act-status' ng-class="msg.lr=='on' ? 'status-on' : 'status-off'">
+          {{msg.lr=='on' ? 'LIGADO' : 'DESLIGADO'}}
+        </div>
+      </div>
+      <div class='btn-group'>
+        <button class='btn' ng-class="msg.lr=='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_r/on')">💡 Ligar</button>
+        <button class='btn' ng-class="msg.lr!='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_r/off')">🌙 Desligar</button>
+      </div>
+    </div>
+    <div class='actuator-card'>
+      <div class='act-header'>
+        <div class='act-icon'>🟢</div>
+        <div class='act-name'>LED Verde</div>
+        <div class='act-status' ng-class="msg.lg=='on' ? 'status-on' : 'status-off'">
+          {{msg.lg=='on' ? 'LIGADO' : 'DESLIGADO'}}
+        </div>
+      </div>
+      <div class='btn-group'>
+        <button class='btn' ng-class="msg.lg=='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_g/on')">💡 Ligar</button>
+        <button class='btn' ng-class="msg.lg!='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_g/off')">🌙 Desligar</button>
+      </div>
+    </div>
+    <div class='actuator-card'>
+      <div class='act-header'>
+        <div class='act-icon'>🔵</div>
+        <div class='act-name'>LED Azul</div>
+        <div class='act-status' ng-class="msg.lb=='on' ? 'status-on' : 'status-off'">
+          {{msg.lb=='on' ? 'LIGADO' : 'DESLIGADO'}}
+        </div>
+      </div>
+      <div class='btn-group'>
+        <button class='btn' ng-class="msg.lb=='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_b/on')">💡 Ligar</button>
+        <button class='btn' ng-class="msg.lb!='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/led_b/off')">🌙 Desligar</button>
+      </div>
+    </div>
+    <div class='actuator-card'>
+      <div class='act-header'>
+        <div class='act-icon'>🔔</div>
+        <div class='act-name'>Alarme</div>
+        <div class='act-status' ng-class="msg.bz=='on' ? 'status-on' : 'status-off'">
+          {{msg.bz=='on' ? 'ATIVO' : 'INATIVO'}}
+        </div>
+      </div>
+      <div class='btn-group'>
+        <button class='btn' ng-class="msg.bz=='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/bz/on')">🔔 Ativar</button>
+        <button class='btn' ng-class="msg.bz!='on' ? 'btn-on' : 'btn-off'" onclick="cmd('/cmd/bz/off')">🔕 Desativar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class='servo-card'>
+    <div class='act-header'>
+      <div class='act-icon'>🚪</div>
+      <div class='act-name'>Portão — Servo Motor</div>
+      <div class='act-status status-on'>{{msg.porta}}</div>
+    </div>
+    <div class='servo-btns'>
+      <button class='servo-btn s-close' onclick="cmd('/cmd/servo/0')">🔒 Fechar</button>
+      <button class='servo-btn s-mid' onclick="cmd('/cmd/servo/90')">↕️ Meio</button>
+      <button class='servo-btn s-open' onclick="cmd('/cmd/servo/180')">🔓 Abrir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function cmd(url) {
+  fetch('http://localhost:1880' + url)
+    .then(function() { console.log('OK: ' + url); })
+    .catch(function(e) { console.error('Erro:', e); });
+}
+</script>
