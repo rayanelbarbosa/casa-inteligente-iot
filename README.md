@@ -1,6 +1,6 @@
 # 🏡 Casa Inteligente — Sistema IoT com ESP32 + MicroPython + MQTT + Node-RED
 
-> Projeto acadêmico — Disciplina de IoT | Bacharelado em Engenharia de Software | UMC  
+> Projeto acadêmico — Disciplina de IoT | Bacharelado em Engenharia de Software | UMC
 > Autora: **Rayane da Luz Barbosa**
 
 ---
@@ -17,7 +17,7 @@ Sistema completo de automação residencial utilizando **ESP32 simulado no Wokwi
 - 💡 Controle de **5 atuadores**: LED Vermelho, LED Verde, LED Azul, Servo Motor (portão), Buzzer (alarme)
 - 📟 Display **OLED SSD1306** com dados em tempo real
 - 🌐 **Página web embarcada** no ESP32 com botões de controle individuais
-- 📡 Comunicação **bidirecional via MQTT** — Node-RED controla os atuadores e ESP32 responde em tempo real
+- 📡 Comunicação **bidirecional via MQTT** — Node-RED controla os atuadores em tempo real
 - 🎨 **Dashboard fofo** no Node-RED com cores pastéis e cards interativos
 - 📊 Registro automático de alertas no **Google Sheets**
 - 📧 Envio automático de **email** ao detectar alertas
@@ -28,32 +28,34 @@ Sistema completo de automação residencial utilizando **ESP32 simulado no Wokwi
 
 ```
 📁 casa-inteligente-iot/
-├── 📄 main.py              # Firmware MicroPython principal
-├── 📄 ssd1306.py           # Driver do display OLED
-├── 📄 diagram.json         # Circuito Wokwi (VS Code)
-├── 📄 wokwi.toml           # Configuração do simulador Wokwi
-├── 📄 nodered_flow.json    # Fluxo completo do Node-RED
-├── 📄 dashboard_template.html  # Template HTML do dashboard fofo
-├── 📄 apps_script.js       # Google Apps Script (Sheets + Email)
-└── 📄 README.md
+├── 📁 esp32/
+│   ├── main.py                  # Firmware MicroPython principal
+│   ├── ssd1306.py               # Driver do display OLED
+│   ├── diagram.json             # Circuito Wokwi (VS Code)
+│   └── wokwi.toml               # Configuração do simulador
+├── 📁 nodered/
+│   ├── nodered_flow.json        # Fluxo completo do Node-RED
+│   └── dashboard_template.html  # Template HTML do dashboard fofo
+├── 📁 google/
+│   └── apps_script.js           # Google Apps Script (Sheets + Email)
+├── 📄 README.md
+└── 📄 .gitignore
 ```
 
-> ⚠️ **Atenção:** o firmware `.bin` do MicroPython não está incluído por ser um arquivo grande.  
+> ⚠️ O firmware `.bin` do MicroPython não está incluído por ser um arquivo grande.
 > Baixe em: https://micropython.org/download/ESP32_GENERIC/ → versão **v1.27.0 (2025-12-09)**
+> Coloque na pasta `esp32/` antes de rodar.
 
 ---
 
 ## 🛠️ Pré-requisitos
 
-| Ferramenta | Versão |
-|-----------|--------|
-| VS Code | Qualquer |
-| Extensão Wokwi (VS Code) | Community License |
-| Python 3 | 3.9+ |
-| mpremote | 1.28 |
-| Node.js | 18+ |
-| Node-RED | 4.x |
-| node-red-dashboard | 3.x |
+- VS Code com extensão Wokwi (Community License)
+- Python 3.9+
+- mpremote 1.28: `pip3 install mpremote==1.28 --user`
+- Node.js 18+
+- Node-RED 4.x: `npm install -g node-red`
+- node-red-dashboard 3.x
 
 ---
 
@@ -62,50 +64,33 @@ Sistema completo de automação residencial utilizando **ESP32 simulado no Wokwi
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/SEU_USUARIO/casa-inteligente-iot.git
+git clone https://github.com/rayanelbarbosa/casa-inteligente-iot.git
 cd casa-inteligente-iot
 ```
 
-### 2. Baixar o firmware MicroPython
-
-Baixe `ESP32_GENERIC-20251209-v1.27.0.bin` em https://micropython.org/download/ESP32_GENERIC/  
-e coloque na raiz da pasta do projeto.
-
-### 3. Instalar mpremote
+### 2. Abrir no VS Code
 
 ```bash
-pip3 install mpremote==1.28 --user
+code esp32/
 ```
 
-### 4. Abrir no VS Code
+### 3. Iniciar a simulação Wokwi
 
-```bash
-code .
-```
-
-### 5. Iniciar a simulação Wokwi
-
-- Clique no `diagram.json`
-- Clique no **▶** para iniciar
+- Clique no `diagram.json` → clique em **▶**
 - Aguarde `>>>` aparecer no Wokwi Terminal
 
-### 6. Carregar o firmware no ESP32 simulado
-
-No terminal do Mac/Linux:
+### 4. Carregar o firmware no ESP32 simulado
 
 ```bash
-# Passo 1 — rodar o comando
+# Rode no terminal do Mac/Linux
 python3 ~/.local/bin/mpremote connect port:rfc2217://localhost:4000 \
-  fs cp ssd1306.py :ssd1306.py + \
-  fs cp main.py :main.py + reset
-
-# Passo 2 — clicar no Wokwi Terminal e pressionar Ctrl+A
-# Passo 3 — rodar o mesmo comando novamente
+  fs cp esp32/ssd1306.py :ssd1306.py + \
+  fs cp esp32/main.py :main.py + reset
 ```
 
-> 💡 **Dica:** o Wokwi Terminal precisa estar visível enquanto o comando roda.
+Em seguida clique no **Wokwi Terminal** e pressione **Ctrl+A**, depois rode o mesmo comando novamente.
 
-O sistema exibirá no terminal:
+O terminal mostrará:
 ```
 WiFi OK! IP: 10.13.37.3
 MQTT OK!
@@ -117,54 +102,35 @@ Sensores: {'temp': 24.0, 'umid': 40.0, ...}
 
 ## 🎛️ Configurando o Node-RED
 
-### 1. Instalar e iniciar
-
 ```bash
-npm install -g node-red
 node-red
 ```
 
-### 2. Importar o fluxo
-
 - Acesse http://localhost:1880
-- Menu **☰ → Importar** → selecione `nodered_flow.json`
-- No nó **Dashboard Visual**, cole o conteúdo de `dashboard_template.html`
+- Menu **☰ → Importar** → selecione `nodered/nodered_flow.json`
+- No nó **Dashboard Visual**, cole o conteúdo de `nodered/dashboard_template.html`
+- No nó **Formata Alerta**, substitua `SUA_URL_APPS_SCRIPT_AQUI` pela URL do seu Apps Script
 - Clique em **Implementar**
-
-### 3. Acessar o dashboard
-
-```
-http://localhost:1880/ui
-```
+- Acesse o dashboard: http://localhost:1880/ui
 
 ---
 
 ## 📊 Configurando Google Sheets + Email
 
-### 1. Criar a planilha
+1. Crie uma planilha no Google Sheets com colunas: `Data/Hora | Tipo de Alerta | Sensor | Valor`
+2. Copie o **ID** da planilha (da URL)
+3. Abra **Extensões → Apps Script** e cole o conteúdo de `google/apps_script.js`
+4. Substitua as variáveis no topo:
 
-- Acesse https://sheets.google.com
-- Crie uma planilha chamada **"Alertas Casa Inteligente"**
-- Linha 1: `Data/Hora | Tipo de Alerta | Sensor | Valor`
-- Copie o **ID** da planilha (da URL)
+```javascript
+var SPREADSHEET_ID  = 'SEU_ID_AQUI';
+var EMAIL_DESTINO   = 'EMAIL_AQUI';
+var NOME_REMETENTE  = 'SEU_NOME_AQUI';
+```
 
-### 2. Criar o Apps Script
-
-- Na planilha: **Extensões → Apps Script**
-- Cole o conteúdo de `apps_script.js`
-- Substitua as variáveis no topo:
-  ```javascript
-  var SPREADSHEET_ID = 'SEU_ID_AQUI';
-  var EMAIL_DESTINO  = 'EMAIL_AQUI';
-  var NOME_REMETENTE = 'SEU_NOME_AQUI';
-  ```
-- Execute a função `testar()` para autorizar permissões
-- **Implantar → Nova implantação** → Aplicativo da Web → Qualquer pessoa
-- Copie a URL gerada
-
-### 3. Atualizar o Node-RED
-
-- No nó **Formata Alerta**, substitua `SUA_URL_APPS_SCRIPT_AQUI` pela URL copiada
+5. Execute a função `testar()` para autorizar permissões
+6. **Implantar → Nova implantação** → Aplicativo da Web → Qualquer pessoa
+7. Copie a URL gerada e cole no nó **Formata Alerta** do Node-RED
 
 ---
 
@@ -172,11 +138,11 @@ http://localhost:1880/ui
 
 | Tópico | Direção | Descrição |
 |--------|---------|-----------|
-| `casa/sensor/temperatura` | ESP32 → Node-RED | Temperatura °C |
-| `casa/sensor/umidade` | ESP32 → Node-RED | Umidade % |
-| `casa/sensor/luminosidade` | ESP32 → Node-RED | Luminosidade 0-4095 |
-| `casa/sensor/gas` | ESP32 → Node-RED | Gás/Fumaça 0-4095 |
-| `casa/sensor/presenca` | ESP32 → Node-RED | Presença 0 ou 1 |
+| `casa/sensor/temperatura` | ESP32 → Node-RED | Temperatura em °C |
+| `casa/sensor/umidade` | ESP32 → Node-RED | Umidade em % |
+| `casa/sensor/luminosidade` | ESP32 → Node-RED | Luminosidade 0–4095 |
+| `casa/sensor/gas` | ESP32 → Node-RED | Gás/Fumaça 0–4095 |
+| `casa/sensor/presenca` | ESP32 → Node-RED | Presença: 0 ou 1 |
 | `casa/alerta` | ESP32 → Node-RED | Alertas automáticos |
 | `casa/cmd/led_vermelho` | Node-RED → ESP32 | on / off |
 | `casa/cmd/led_verde` | Node-RED → ESP32 | on / off |
@@ -186,7 +152,7 @@ http://localhost:1880/ui
 
 ---
 
-## 🔌 Esquema de Conexões (Wokwi)
+## 🔌 Pinagem ESP32
 
 | Componente | GPIO | Tipo |
 |-----------|------|------|
@@ -204,17 +170,9 @@ http://localhost:1880/ui
 
 ---
 
-## 📸 Screenshots
+## 🎓 Tecnologias
 
-| Wokwi + OLED | Dashboard Node-RED |
-|---|---|
-| ESP32 rodando com sensores e OLED | Dashboard fofo com sensores e controles |
-
----
-
-## 🎓 Tecnologias Utilizadas
-
-`MicroPython` `MQTT` `HiveMQ` `Node-RED` `ESP32` `Wokwi` `Google Apps Script` `Google Sheets` `Gmail`
+`MicroPython` `ESP32` `Wokwi` `MQTT` `HiveMQ` `Node-RED` `Google Apps Script` `Google Sheets` `Gmail`
 
 ---
 
